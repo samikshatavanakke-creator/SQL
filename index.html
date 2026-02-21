@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hotel Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        form {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px #ccc;
+        }
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: white;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏨 Hotel Management System</h1>
+
+    <!-- Register Customer -->
+    <h2>Register Customer</h2>
+    <form id="customerForm">
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="text" id="phone" placeholder="Phone">
+        <input type="password" id="password" placeholder="Password">
+        <button type="submit">Register</button>
+    </form>
+
+    <!-- Add Room -->
+    <h2>Add Room</h2>
+    <form id="roomForm">
+        <input type="text" id="room_number" placeholder="Room Number" required>
+        <input type="text" id="room_type" placeholder="Room Type" required>
+        <input type="number" id="price" placeholder="Price" required>
+        <button type="submit">Add Room</button>
+    </form>
+
+    <!-- Book Room -->
+    <h2>Book Room</h2>
+    <form id="bookingForm">
+        <input type="number" id="customer_id" placeholder="Customer ID" required>
+        <input type="number" id="room_id" placeholder="Room ID" required>
+        <input type="date" id="check_in" required>
+        <input type="date" id="check_out" required>
+        <input type="number" id="total_amount" placeholder="Total Amount" required>
+        <button type="submit">Book</button>
+    </form>
+
+    <!-- View Rooms -->
+    <h2>View Rooms</h2>
+    <button onclick="getRooms()">Load Rooms</button>
+    <div class="result" id="roomsResult"></div>
+
+    <!-- View Bookings -->
+    <h2>View Bookings</h2>
+    <button onclick="getBookings()">Load Bookings</button>
+    <div class="result" id="bookingsResult"></div>
+
+<script>
+
+const API = "http://localhost:3000/api";
+
+
+// Register Customer
+document.getElementById("customerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        name: name.value,
+        email: email.value,
+        phone: phone.value,
+        password: password.value
+    };
+
+    const res = await fetch(`${API}/customers/register`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+});
+
+
+// Add Room
+document.getElementById("roomForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        room_number: room_number.value,
+        room_type: room_type.value,
+        price: price.value
+    };
+
+    const res = await fetch(`${API}/rooms`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+});
+
+
+// Book Room
+document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+        customer_id: customer_id.value,
+        room_id: room_id.value,
+        check_in: check_in.value,
+        check_out: check_out.value,
+        total_amount: total_amount.value
+    };
+
+    const res = await fetch(`${API}/bookings`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+});
+
+
+// Get Rooms
+async function getRooms() {
+    const res = await fetch(`${API}/rooms`);
+    const data = await res.json();
+
+    document.getElementById("roomsResult").innerHTML =
+        "<pre>" + JSON.stringify(data, null, 2) + "</pre>";
+}
+
+
+// Get Bookings
+async function getBookings() {
+    const res = await fetch(`${API}/bookings`);
+    const data = await res.json();
+
+    document.getElementById("bookingsResult").innerHTML =
+        "<pre>" + JSON.stringify(data, null, 2) + "</pre>";
+}
+
+</script>
+
+</body>
+</html>
